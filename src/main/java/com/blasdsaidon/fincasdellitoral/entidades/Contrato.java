@@ -19,6 +19,8 @@ import javax.persistence.ManyToMany;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 
 /**
  *
@@ -38,7 +40,8 @@ public class Contrato {
     private Inmueble inmueble;
     @ManyToMany 
     private Collection<Codeudor> codeudores;
-    @OneToMany(cascade={CascadeType.REMOVE})  
+    @OneToMany(cascade={CascadeType.REMOVE}) 
+    @NotFound(action = NotFoundAction.IGNORE)  // Hibernate: ignora archivos faltantes
     private Collection<Archivo> archivos   ;
     private String fechaInicio;
     private String fechaFinaliz;

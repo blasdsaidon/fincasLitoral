@@ -305,7 +305,7 @@
             </div>
                 <div class="detalle">
                     <div class="section-title">Archivos</div>
-                    <ul class="list-group">
+                     <ul class="list-group">
                         
                         <li th:each="archivo : ${contrato.archivos}" class="list-group-item" ><a th:text="${archivo.nombre}"  th:target="'_blank'" th:href="@{/archivo/__${archivo.id}__}"></a><button class="btn-primary ms-2 eliminarArchivoBtn" th:data-idContrato="${contrato.idContrato}" th:data-idArchivo="${archivo.id}">Eliminar Archivo</button> </li>
                         
@@ -316,7 +316,7 @@
                     </div>
                     </form>
                      </li>
-                    </ul>
+                    </ul> 
                 </div>
             
      
@@ -326,65 +326,79 @@
                     
                 
                     <div class="col-md-6">
-                        <div class="detalle">
-                            <div class="section-title">Locatario</div>
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Mes/Año</th>
-                                        <th>Realizado</th>
-                                        <th>Recibo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="pago : ${contrato.locaciones}">
-                                        <td th:text="${pago.mesAno}"></td>
-                                        <td>
-                                            <span th:if="${pago.realizado}">Pagado</span>
-                                            <span class="destacar" th:unless="${pago.realizado}">Adeuda</span>
-                                        </td>
-                                        <td> 
-                                            <span th:if="${pago.numeroCuota==1  && pago.recibo==null}" ><a th:href="@{/recibo_loca/__${contrato.idContrato}__/__${pago.idPago}__}">Generar cuota 1</a></span>
+    <div class="detalle">
+        <div class="section-title">Locatario</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Mes/Año</th>
+                    <th>Realizado</th>
+                    <th>Recibo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pago : ${contrato.locaciones}">
+                    <td th:text="${pago.mesAno}"></td>
+                    <td>
+                        <span th:if="${pago.realizado}">Pagado</span>
+                        <span class="destacar" th:unless="${pago.realizado}">Adeuda</span>
+                    </td>
+                    <td> 
+                        <span th:if="${pago.numeroCuota==1  and pago.recibo == null}" >
+                            <a th:href="@{/recibo_loca/__${contrato.idContrato}__/__${pago.idPago}__}">Generar cuota 1</a>
+                        </span>
 
-                                            <span th:if="${pago.recibo}" ><a th:if="${pago.realizado}" th:href="@{/archivo/__${pago.recibo.pdf.id}__}">Ver recibo</a></span>
-                                            <span th:if="${!pago.realizado}" >El pago aún no se ha realizado</span>
+                        <span th:if="${pago.recibo != null and pago.recibo.pdf != null and pago.realizado}">
+                            <a th:href="@{/archivo/__${pago.recibo.pdf.id}__}">Ver recibo</a>
+                        </span>
 
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                        <span th:if="${pago.recibo == null or pago.recibo.pdf == null}" th:unless="${pago.numeroCuota == 1}">Recibo no disponible</span>
+
+                        <span th:if="${!pago.realizado and pago.recibo != null}">El pago aún no se ha realizado</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
                     <div class="col-md-6">
-                        <div class="detalle">
-                            <div class="section-title">Locador</div>
-                            <p hidden class="listaFechas" th:data-mi-objeto="${contrato.honorarios}"></p>
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Mes/Año</th>
-                                        <th>Realizado</th>
-                                        <th>Recibo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="pago : ${contrato.honorarios}">
-                                        <td th:text="${pago.mesAno}"></td>
-                                        <td>
-                                            <span th:if="${pago.realizado}">Pagado</span>
-                                            <span class="destacar" th:unless="${pago.realizado}">Adeuda</span>
-                                        </td>
-                                        <td>
-                                            <span th:if="${pago.numeroCuota==1 && pago.recibo==null }" ><a th:href="@{/recibo/__${contrato.idContrato}__/__${pago.idPago}__}">Generar cuota 1</a></span>
-                                            <span th:if="${pago.recibo}" ><a th:if="${pago.realizado}"  th:href="@{/archivo/__${pago.recibo.pdf.id}__}">Ver recibo</a></span>
-                                            <span th:if="${!pago.realizado}" >El pago aún no se ha realizado</span>
-                                            
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+    <div class="detalle">
+        <div class="section-title">Locador</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Mes/Año</th>
+                    <th>Realizado</th>
+                    <th>Recibo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pago : ${contrato.honorarios}">
+                    <td th:text="${pago.mesAno}"></td>
+                    <td>
+                        <span th:if="${pago.realizado}">Pagado</span>
+                        <span class="destacar" th:unless="${pago.realizado}">Adeuda</span>
+                    </td>
+                    <td>
+                        <span th:if="${pago.numeroCuota==1 and pago.recibo == null}">
+                            <a th:href="@{/recibo/__${contrato.idContrato}__/__${pago.idPago}__}">Generar cuota 1</a>
+                        </span>
+
+                        <span th:if="${pago.recibo != null and pago.recibo.pdf != null and pago.realizado}">
+                            <a th:href="@{/archivo/__${pago.recibo.pdf.id}__}">Ver recibo</a>
+                        </span>
+
+                        <span th:if="${pago.recibo == null or pago.recibo.pdf == null}" th:unless="${pago.numeroCuota == 1}">Recibo no disponible</span>
+
+                        <span th:if="${!pago.realizado and pago.recibo != null}">El pago aún no se ha realizado</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
                 </div>
 
    <!-- <-- <div class="detalle">

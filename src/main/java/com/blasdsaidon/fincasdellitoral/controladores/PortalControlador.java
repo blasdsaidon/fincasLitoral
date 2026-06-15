@@ -32,6 +32,7 @@ import com.blasdsaidon.fincasdellitoral.servicio.PagoServicio;
 import com.blasdsaidon.fincasdellitoral.servicio.ReciboServicio;
 import excepciones.CustomNotFoundException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -362,6 +363,7 @@ public class PortalControlador {
                 
                 contratoServicio.crearContrato(esComercial, periodoActualiza, indice, fechaInicio, codeudores, fechaFin, idInq, idProp, idInm, archivos, numContrato, numeroCuenta, poliza, fechaVenceSeguro, porcentajeHono);
             } catch (Exception e) {
+                System.out.println("error date "+ e);
                 
                 redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/";
@@ -488,6 +490,8 @@ public class PortalControlador {
         public String listado_contratos (ModelMap modelo, HttpSession session ){
             Usuario logueado = (Usuario) session.getAttribute("usuariosession");
             List<Contrato> contratos = contratoServicio.mostraContrato();
+            
+            
              modelo.addAttribute("listaContratos", contratos);  
              if (logueado == null) {
            return "redirect:/login";
@@ -538,8 +542,10 @@ public class PortalControlador {
             ultimaLoca.setOtros(ordenOtrosLoca);
             }
             Pago siguienteLoca=ultimasLocas[1];
+            System.out.println("antes de getone");
             Contrato contrato = contratoServicio.getOne(idContrato);
-            
+            System.out.println("desp de getone");
+            System.out.println(contrato.toString());
             Usuario logueado = (Usuario) session.getAttribute("usuariosession");
             modelo.addAttribute("contrato", contrato);
             modelo.addAttribute("ultimoHono", ultimoHono);

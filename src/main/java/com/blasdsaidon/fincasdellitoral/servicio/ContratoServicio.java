@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -88,6 +89,8 @@ public class ContratoServicio {
     private PropietarioServicio propietarioServicio;
     @Autowired 
     private CodeudorServicio codeudorServicio;
+    @Autowired
+    private OtrosServicio otroServicio;
     
     
     @Transactional
@@ -476,5 +479,56 @@ public class ContratoServicio {
         contratoRepositorio.save(contrato);
     
 }
+    
+    
+    @Transactional
+    public void agregarCuotaAdicional(String idContrato) {
+        Optional<Contrato> contratoOptional = contratoRepositorio.findById(idContrato);
+
+        if (contratoOptional.isPresent()) {
+            Contrato contrato = contratoOptional.get();
+
+            // Agregar cuota en honorarios
+            if (!contrato.getHonorarios().isEmpty()) {
+                Pago ultimaCuota = obtenerUltimaCuota(contrato.getHonorarios());
+                if (ultimaCuota != null) {
+                    contrato.getHonorarios().add(crearNuevaCuota(ultimaCuota,contrato));
+                }
+            }
+
+            // Agregar cuota en locaciones
+            if (!contrato.getLocaciones().isEmpty()) {
+                Pago ultimaCuota = obtenerUltimaCuota(contrato.getLocaciones());
+                if (ultimaCuota != null) {
+                    contrato.getLocaciones().add(crearNuevaCuota(ultimaCuota, contrato));
+                }
+            }
+
+            contratoRepositorio.save(contrato);
+        }
+    }
+
+    private Pago obtenerUltimaCuota(Collection<Pago> pagos) {
+        return pagos.stream()
+                .max(Comparator.comparingInt(Pago::getNumeroCuota))
+                .orElse(null);
+    }
+
+    private Pago crearNuevaCuota(Pago ultimaCuota , Contrato contrato) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate fechaFin = LocalDate.parse(contrato.getFechaFinaliz(), formatter);
+        LocalDate ultimaFecha = LocalDate.parse(ultimaCuota.getMesAno(), formatter);
+        LocalDate nuevaFecha = ultimaFecha.plusMonths(1);
+        nuevaFecha=nuevaFecha.withDayOfMonth(fechaFin.getDayOfMonth());
+
+        Pago nuevaCuota = new Pago();
+        nuevaCuota.setMesAno(nuevaFecha.format(formatter));
+        nuevaCuota.setNumeroCuota(ultimaCuota.getNumeroCuota() + 1);
+        nuevaCuota.setRealizado(false);
+        
+        nuevaCuota.setOtros(otroServicio.crearOtros());
+
+        return pagoRepo.save(nuevaCuota);
+    }
           
 }

@@ -74,9 +74,12 @@ public class UsuarioServicio implements UserDetailsService {
         
          Optional<Usuario> respuesta = usuarioRepositorio.findById(idUsuario);
          boolean esCorrecta;
+         System.out.println("has user" + respuesta.isPresent());
+                 
          if(respuesta.isPresent()){
             Usuario usuario = respuesta.get();
             esCorrecta = new BCryptPasswordEncoder().matches(password, usuario.getPassword());
+            System.out.println("passworsd" + esCorrecta);
             if(!esCorrecta){
                 throw new Exception("La contraseña es incorrecta");
             
@@ -103,7 +106,9 @@ public class UsuarioServicio implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String nombre) throws UsernameNotFoundException {
+        System.out.println("buscar por nombre" + nombre);
         Usuario usuario = usuarioRepositorio.buscarPorNombre(nombre);
+          System.out.println("buscar por nombre usuario " + usuario);
         if (usuario != null) {
 
             List<GrantedAuthority> permisos = new ArrayList();
@@ -122,7 +127,8 @@ public class UsuarioServicio implements UserDetailsService {
             return new User(usuario.getNombreUsuario(), usuario.getPassword(), permisos);
 
         } else {
-            return null;
+            
+            throw new UsernameNotFoundException("Usuario inexistente");
         }
     }
     

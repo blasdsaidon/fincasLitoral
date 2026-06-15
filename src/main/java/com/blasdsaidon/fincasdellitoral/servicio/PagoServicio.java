@@ -68,8 +68,8 @@ public class PagoServicio {
     private ContratoRepositorio contratoRepo;
     @Transactional
 public List<Pago> crearPagos(String fechaInicio, String fechaFinal) throws Exception {
-    
-        esDiferenciaMayorAUnMes(fechaInicio, fechaFinal);
+
+    esDiferenciaMayorAUnMes(fechaInicio, fechaFinal);
     List<Pago> listaPago = new ArrayList<>();
 
     // Formato de fecha
@@ -82,34 +82,39 @@ public List<Pago> crearPagos(String fechaInicio, String fechaFinal) throws Excep
     // Calcular la diferencia en meses entre las dos fechas
     Period periodo = Period.between(fechaInicial, fechaFin);
     int numMeses = periodo.getYears() * 12 + periodo.getMonths();
-    if(fechaFin.getDayOfMonth()<=10){
-        numMeses+=1;
+    if (fechaFin.getDayOfMonth() <= 10 || periodo.getDays() > 0) {
+        numMeses += 1;
     }
+
     LocalDate fechaActual = LocalDate.now();
+
     // Agregar fechas aumentando de a mes
     for (int i = 0; i <= numMeses; i++) {
-        int diaMes = 10;
-        if (i==numMeses){
-            diaMes=fechaFin.getDayOfMonth();
-        }
-        // Establecer el día al número 10 de cada mes
-        LocalDate nuevaFecha = LocalDate.of(fechaInicial.plusMonths(i).getYear(), fechaInicial.plusMonths(i).getMonth(), diaMes);
 
+        // Base del mes actual
+        LocalDate baseFecha = fechaInicial.plusMonths(i);
+
+        // Día del mes: normalmente 10, salvo en el último pago que se usa el día real de fechaFinal
+        int diaMes = (i == numMeses) ? fechaFin.getDayOfMonth() : 10;
+
+        // Ajustar el día si el mes no tiene tantos días (evita errores como 31-septiembre)
+        int ultimoDiaDelMes = baseFecha.lengthOfMonth();
+        LocalDate nuevaFecha = baseFecha.withDayOfMonth(Math.min(diaMes, ultimoDiaDelMes));
+
+        // Crear el pago
         Pago pago = new Pago();
         pago.setMesAno(formatter.format(nuevaFecha));
-        if(nuevaFecha.isBefore(fechaActual)){
-            pago.setRealizado(Boolean.TRUE);
-        }else{
-            pago.setRealizado(Boolean.FALSE);
-        }
+        pago.setRealizado(nuevaFecha.isBefore(fechaActual));
         pago.setOtros(otroServicio.crearOtros());
         pago.setNumeroCuota(i + 1);
+
         pagoRepo.save(pago);
         listaPago.add(pago);
     }
 
     return listaPago;
 }
+
 
 
 public void esDiferenciaMayorAUnMes(String fechaInicio, String fechaFin) throws Exception {

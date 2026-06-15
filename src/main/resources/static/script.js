@@ -8,7 +8,7 @@
 /*Elegir provincia y ciudad, llamado a la api*/
 
 async function obtenerProvincia(){
-    fetch("https://apis.datos.gob.ar/georef/api/provincias?orden=nombre&campos=id,nombre")
+    fetch("/georef/provincias?orden=nombre&campos=id,nombre&aplanar=true&formato=json")
     .then(res=>res.json())
     .then(data=>{
         
@@ -33,7 +33,7 @@ async function obtenerProvincia(){
             
             
             let nuevaOpcion = document.createElement("option");
-            nuevaOpcion.value = provincia.nombre;
+            nuevaOpcion.value = provincia.id;
             nuevaOpcion.text = provincia.nombre;
             select.add(nuevaOpcion)
             } 
@@ -58,7 +58,7 @@ async function obtenerProvincia(){
         
       
         // Realiza la solicitud a la API para obtener las ciudades de la provincia
-        fetch("https://apis.datos.gob.ar/georef/api/localidades?max=1000&campos=id,nombre&orden=nombre&provincia="+ provinciaId)
+        fetch(`/georef/localidades?max=5000&campos=id,nombre&orden=nombre&aplanar=true&formato=json&provincia=${encodeURIComponent(provinciaId)}`)
           .then(response => response.json())
           .then(data => {
 
